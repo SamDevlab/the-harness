@@ -1,0 +1,27 @@
+name: Elite Harness 771 refreshed validation
+on:
+  push:
+    branches: [lab/elite-harness-771-refresh]
+permissions:
+  contents: read
+jobs:
+  js:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: JavaScript regression suite
+        run: python tools/dev_check.py --only js
+      - name: Real browser regression
+        run: |
+          export HARNESS_TEST_CHROME="$(command -v google-chrome || command -v chromium)"
+          test -n "$HARNESS_TEST_CHROME"
+          node --test tests/global_model_readiness_browser.test.mjs
